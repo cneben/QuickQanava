@@ -1,5 +1,14 @@
 # CHANGELOG
 
+## 20261207 2.6.0:
+- #257: Add insert (/append) row/column support in qan::TableGroup.
+- #259: Fix Linux gcc warnings.
+- #262: Bio data analysis bda minor fixes for some warnings.
+- Factor auto-group-on-drop out of DraggableCtrl into qan::Graph.
+- #264: Fix segfault after removing edges from PortItem. 
+- #267: Exit-time SIGSEGV — static QQmlComponent delegate destroyed after QApplication (deleteLater teardown).
+- #269: Table: remove row/column. 
+
 ## 20240922 2.5.0:
 - #248: Add full support for cmake qt_add_qml_module(), QuickQanava must now be used
   as a static QML module (qml compiler is automatically applied, it look like it is a lot faster...).
