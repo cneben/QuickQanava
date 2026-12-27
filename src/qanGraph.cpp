@@ -2057,14 +2057,14 @@ auto    Graph::collectInnerEdges(const std::vector<const qan::Node*>& nodes) con
         const auto& inEdges = node->get_in_edges();
         for (const auto inEdge: inEdges) {
             if (inEdge != nullptr &&
-                nodesSet.find(inEdge->getDestination()) != nodesSet.end())
+                nodesSet.find(inEdge->getSource()) != nodesSet.end())
                 innerEdges.insert(inEdge);
         }
 
         const auto& outEdges = node->get_out_edges();
         for (const auto outEdge: outEdges) {
             if (outEdge != nullptr &&
-                nodesSet.find(outEdge->getSource()) != nodesSet.end())
+                nodesSet.find(outEdge->getDestination()) != nodesSet.end())
                 innerEdges.insert(outEdge);
         }
     }

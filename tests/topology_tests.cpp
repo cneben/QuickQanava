@@ -398,6 +398,29 @@ TEST(qan_Graph, remove_node_degree)
 // Graph topology tests
 //-----------------------------------------------------------------------------
 
+TEST(qan_Graph, collectInnerEdges_basic)
+{
+    qan::Graph g;
+    auto n1 = g.create_node();
+    g.insert_node(n1);
+    auto n2 = g.create_node();
+    g.insert_node(n2);
+    auto n3 = g.create_node();
+    g.insert_node(n3);
+    auto n4 = g.create_node();
+    g.insert_node(n4);
+    const auto inner = g.insert_edge(n1, n2);
+    g.insert_edge(n3, n1);      // Only destination is in the set
+    g.insert_edge(n2, n4);      // Only source is in the set
+    g.insert_edge(n3, n4);
+
+    EXPECT_TRUE(g.collectInnerEdges({}).empty());
+    const auto edges = g.collectInnerEdges({n1, n2});
+    EXPECT_EQ(edges.size(), 1);
+    EXPECT_EQ(edges.count(inner), 1);
+    EXPECT_EQ(g.collectInnerEdges({n1, n2, n3, n4}).size(), 4);
+}
+
 TEST(qan_Graph, collectNeighboursDfs_basic)
 {
     qan::Graph g;
