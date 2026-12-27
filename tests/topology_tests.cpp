@@ -454,6 +454,104 @@ TEST(qan_Graph, collectNeighboursDfs_basic)
     EXPECT_TRUE(std::find(r2.cbegin(), r2.cend(), n2) != r2.cend());
 }
 
+TEST(qan_Graph, collectDfs_node)
+{
+    qan::Graph g;
+    auto n1 = g.create_node();
+    g.insert_node(n1);
+    auto n2 = g.create_node();
+    g.insert_node(n2);
+    auto n3 = g.create_node();
+    g.insert_node(n3);
+    auto n4 = g.create_node();  // Orphan node
+    g.insert_node(n4);
+    g.insert_edge(n1, n2);
+    g.insert_edge(n2, n3);
+
+    // g = n1 -> n2 -> n3    n4
+
+    // EXPECT: the node is the first node of the result, followed by its out nodes
+    const auto r1 = g.collectDfs(*n1);
+    ASSERT_EQ(r1.size(), 3);    // [n1, n2, n3]
+    EXPECT_EQ(r1.front(), n1);
+    EXPECT_TRUE(std::find(r1.cbegin(), r1.cend(), n2) != r1.cend());
+    EXPECT_TRUE(std::find(r1.cbegin(), r1.cend(), n3) != r1.cend());
+    EXPECT_TRUE(std::find(r1.cbegin(), r1.cend(), n4) == r1.cend());
+
+    // EXPECT: a node with no out node is returned alone
+    const auto r2 = g.collectDfs(*n3);
+    ASSERT_EQ(r2.size(), 1);    // [n3]
+    EXPECT_EQ(r2.front(), n3);
+
+    // EXPECT: a circuit back to the node does not collect it twice
+    g.insert_edge(n3, n1);
+    const auto r3 = g.collectDfs(*n1);
+    EXPECT_EQ(r3.size(), 3);    // [n1, n2, n3]
+    EXPECT_EQ(std::count(r3.cbegin(), r3.cend(), n1), 1);
+}
+
+TEST(qan_Graph, collectDfs_node_group)
+{
+    qan::Graph g;
+    auto n1 = g.create_node();
+    g.insert_node(n1);
+    auto n2 = g.create_node();
+    g.insert_node(n2);
+    auto g1 = g.insertGroup();
+    g.group_node(n1, g1);
+    g.group_node(n2, g1);
+
+    // EXPECT: the group is part of the result with or without its nodes
+    const auto r1 = g.collectDfs(*g1, false);
+    ASSERT_EQ(r1.size(), 1);    // [g1]
+    EXPECT_EQ(r1.front(), g1);
+
+    const auto r2 = g.collectDfs(*g1, true);
+    ASSERT_EQ(r2.size(), 3);    // [g1, n1, n2]
+    EXPECT_EQ(r2.front(), g1);
+    EXPECT_TRUE(std::find(r2.cbegin(), r2.cend(), n1) != r2.cend());
+    EXPECT_TRUE(std::find(r2.cbegin(), r2.cend(), n2) != r2.cend());
+}
+
+TEST(qan_Graph, collectSubNodes_basic)
+{
+    qan::Graph g;
+    auto n1 = g.create_node();
+    g.insert_node(n1);
+    auto n2 = g.create_node();
+    g.insert_node(n2);
+    auto n3 = g.create_node();
+    g.insert_node(n3);
+    auto n4 = g.create_node();  // Orphan node
+    g.insert_node(n4);
+    g.insert_edge(n1, n2);
+    g.insert_edge(n2, n3);
+
+    // g = n1 -> n2 -> n3    n4
+
+    // EXPECT: sub nodes are the nodes reachable from the input nodes, without the input nodes
+    const auto r1 = g.collectSubNodes(QVector<qan::Node*>{n1});
+    EXPECT_EQ(r1.size(), 2);    // {n2, n3}
+    EXPECT_EQ(r1.count(n1), 0);
+    EXPECT_EQ(r1.count(n2), 1);
+    EXPECT_EQ(r1.count(n3), 1);
+
+    // EXPECT: a node with no out node has no sub node
+    EXPECT_TRUE(g.collectSubNodes(QVector<qan::Node*>{n4}).empty());
+    EXPECT_TRUE(g.collectSubNodes(QVector<qan::Node*>{nullptr}).empty());
+
+    // EXPECT: an input node that is reachable from another input node is not in the result
+    const auto r2 = g.collectSubNodes(QVector<qan::Node*>{n1, n2});
+    EXPECT_EQ(r2.size(), 1);    // {n3}
+    EXPECT_EQ(r2.count(n3), 1);
+
+    // EXPECT: a circuit back to the input node does not put it in the result
+    g.insert_edge(n3, n1);
+    const auto r3 = g.collectSubNodes(QVector<qan::Node*>{n1});
+    EXPECT_EQ(r3.size(), 2);    // {n2, n3}
+    EXPECT_EQ(r3.count(n1), 0);
+}
+
 TEST(qan_Graph, collectAncestors_basic)
 {
     qan::Graph g;

@@ -1986,6 +1986,8 @@ std::vector<const qan::Node*>   Graph::collectDfs(const qan::Node& node, bool co
 {
     std::vector<const qan::Node*> childs;
     std::unordered_set<const qan::Node*> marks;
+    marks.insert(&node);        // \c node is the first node of the result, and is not
+    childs.push_back(&node);    // collected a second time if a circuit leads back to it
     if (collectGroup &&
         node.isGroup()) {
         const auto group = qobject_cast<const qan::Group*>(&node);
@@ -2011,6 +2013,8 @@ auto    Graph::collectSubNodes(const QVector<qan::Node*> nodes, bool collectGrou
         if (subNodes.size() > 0)
             r.insert(subNodes.cbegin(), subNodes.cend());
     }
+    for (const auto node: nodes)    // collectDfs() returns the node it starts from, but
+        r.erase(node);              // nodes in \c nodes are _not_ part of the sub nodes
     return r;
 }
 
